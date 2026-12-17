@@ -102,6 +102,7 @@ GitHub Actions ([ci.yml](.github/workflows/ci.yml)) runs on every push and pull 
 - [Requirements, roles and abuse cases](docs/requirements.md)
 - [Design: tech stack, architecture and user stories](docs/design.md)
 - [Threat model](docs/threat-model.md)
+- [Pentest remediation (W49)](docs/pentest-remediation.md)
 - [Cryptography and key management](docs/cryptography.md)
 
 ## Database changes

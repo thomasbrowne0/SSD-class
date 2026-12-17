@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,11 @@ builder.Services
         // Remember who has logged in, so they can be picked as assignee.
         options.Events.OnTokenValidated = context => AppUser.SaveLoginAsync(
             context.HttpContext.RequestServices.GetRequiredService<AppDbContext>(), context.Principal!);
+        // W49 remediation: the short-lived OIDC handshake cookies defaulted to SameSite=None. The
+        // login callback is a same-site top-level navigation, so Lax works and clears the ZAP
+        // "Cookie with SameSite Attribute None" alert. (A cross-domain IdP would need None+Secure.)
+        options.NonceCookie.SameSite = SameSiteMode.Lax;
+        options.CorrelationCookie.SameSite = SameSiteMode.Lax;
     });
 
 // AUTH-02: access control rules are in the Authorization folder.
@@ -85,8 +91,20 @@ var keycloakOrigin = new Uri(app.Configuration["Oidc:BrowserAuthority"] ?? app.C
     .GetLeftPart(UriPartial.Authority);
 // Only load resources from this site; no framing (clickjacking), no plugins.
 // Forms may only submit here, or redirect to Keycloak (logout).
-var contentSecurityPolicy = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; "
-    + $"form-action 'self' {keycloakOrigin}";
+// W49 remediation: every fetch directive is set explicitly so nothing relies on default-src
+// fallback. This clears the ZAP "CSP: Failure to Define Directive with No Fallback" alert.
+var contentSecurityPolicy = string.Join("; ",
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    $"form-action 'self' {keycloakOrigin}",
+    "base-uri 'self'",
+    "object-src 'none'");
 
 // Security headers that the DAST scan (ZAP baseline) reported missing.
 app.Use(async (context, next) =>

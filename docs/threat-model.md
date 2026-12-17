@@ -136,6 +136,13 @@ flowchart TD
 | T22 | `AllowedHosts` only accepts the app's own host name; anything else gets a 400. | Implemented, tested |
 | T23 | The app connects with its own account (`db/init/01-app-user.sql`): not a superuser, can't create databases or roles, owns only the app's database. | Implemented, checked by hand: `COPY ... TO PROGRAM` and `CREATE DATABASE` are refused |
 
+### External penetration test (W49)
+
+The group Vuln-App penetration tested the running app (white-box, Nov 2026) and confirmed no critical
+or high findings. Their medium and low items (a CSP gap and SameSite=None on the OIDC cookies) were
+fixed, and their informational items were assessed. The full write-up is in
+[pentest-remediation.md](pentest-remediation.md).
+
 ### Security audit after the build
 
 After the project was built we ran a security audit with a Claude security review skill, then checked each finding
