@@ -4,6 +4,7 @@ VulnTracker is a CRA-focused vulnerability tracker. This document answers the W3
 functional requirements, user roles and what each may do, security requirements and abuse cases.
 
 Source: the exam project spec (`spec.md` on Moodle). Requirement IDs are the spec's.
+What we changed in the spec's requirements, and what we added, is in [section 5](#5-changes-and-additions-compared-to-the-spec).
 
 ## 1. Functional requirements
 
@@ -98,3 +99,34 @@ Based on the OWASP Top 10 Proactive Controls (2024), C1-C10.
 | A12 | As an **attacker**, I want to slip a malicious package into a dependency, so that my code runs in the app. | SCA in CI, SBOM + Grype scan of the image before push. | CI gates |
 | A13 | As an **analyst**, I want to close a finding and later deny that I did it, so that I avoid the blame. | Every change is saved in the audit trail with the user and the time. | `Edit_is_recorded_but_not_the_encrypted_text`, `Reassignment_is_recorded` |
 | A14 | As a **developer**, I want to open linked findings or export a report, so that I see findings not assigned to me. | Linked findings and the export use the same ReBAC rule as the findings list. | `Developer_does_not_see_linked_findings_that_are_not_assigned_to_them`, `Developer_exports_only_their_assigned_findings` |
+
+## 5. Changes and additions compared to the spec
+
+### Changes to the spec's requirements
+
+| Spec | What we did | Why |
+|---|---|---|
+| Developer: view findings and update their status and details | Developers only see and edit findings **assigned to them** | Least privilege. The tracker is a list of unpatched vulnerabilities (ReBAC, section 2). |
+| Developer can update status | Developers can't set *Accepted Risk* | Accepting a risk is a business decision (ABAC, section 2). |
+| Doesn't say who approves public disclosures | PM | The spec only rules out Analyst and Developer. |
+| Severity: categorical, CVSS or EPSS | Categorical: Critical, High, Medium, Low | The simplest of the three options, and enough for triage and the dashboard. |
+| FIND-07 doesn't say who links findings | Analyst and PM | Linking duplicates is part of triage. |
+| FR-RPT-02: report as PDF or JSON | JSON, without descriptions and reporter emails | No extra library. The file leaves the app, so it only holds what a report needs (data minimisation). |
+| AUTH-04 (SHOULD): PMs change roles | Not built | Roles live in Keycloak, the source of truth for users. They are changed in Keycloak's admin console. |
+| FIND-03 (SHOULD): file attachments | Not built | Uploads are a big attack surface (file types, size, malware, storage, encryption). |
+
+### Requirements we added
+
+These are not in the spec. Most came from our threat model, the security audit and the pentest.
+
+| Requirement | Why | Where |
+|---|---|---|
+| Every finding records its intake channel (Internal, External, Scan) | The spec's overview names three intake channels | `Data/Finding.cs` |
+| The public report form allows 5 submissions per IP address per 10 minutes | Flooding the form (abuse case A11, threat T3) | `Program.cs` |
+| An account is locked for a while after 5 wrong passwords | Password guessing | Keycloak realm file |
+| A login session lasts 30 minutes and is not renewed | A user disabled in Keycloak is locked out (T21) | `Program.cs` |
+| Only the app's own host name is accepted | A forged Host header showed an error page (T22) | `appsettings.json` |
+| The app uses its own limited database account, not the superuser | A hacked app can't take over the database server (T23) | `db/init/01-app-user.sql` |
+| Security headers on every response (CSP, nosniff, Permissions-Policy, COOP, COEP, CORP) | Found missing by ZAP and the pentest | `Program.cs` |
+| The audit trail never stores the encrypted text or reporter emails | Keeps the protection from FIND-11 | `Data/AuditEntry.cs` |
+| Security requirements (section 3) and abuse cases (section 4) | W38 | This document |
