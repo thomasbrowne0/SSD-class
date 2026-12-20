@@ -38,3 +38,12 @@ public class AssignInput
     [Display(Name = "Due date / SLA target")]
     public DateOnly? DueDate { get; set; }
 }
+
+public class LinkInput
+{
+    [Display(Name = "Related finding")]
+    public int RelatedFindingId { get; set; }
+
+    [EnumDataType(typeof(LinkType)), Display(Name = "Type of link")]
+    public LinkType Type { get; set; }
+}

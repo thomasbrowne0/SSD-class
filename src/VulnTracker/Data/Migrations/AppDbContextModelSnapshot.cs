@@ -38,6 +38,41 @@ namespace VulnTracker.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("VulnTracker.Data.AuditEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("FindingId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("User")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FindingId");
+
+                    b.ToTable("AuditEntries");
+                });
+
             modelBuilder.Entity("VulnTracker.Data.Finding", b =>
                 {
                     b.Property<int>("Id")
@@ -91,6 +126,45 @@ namespace VulnTracker.Data.Migrations
                     b.ToTable("Findings");
                 });
 
+            modelBuilder.Entity("VulnTracker.Data.FindingLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("FindingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RelatedFindingId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RelatedFindingId");
+
+                    b.HasIndex("FindingId", "RelatedFindingId")
+                        .IsUnique();
+
+                    b.ToTable("FindingLinks");
+                });
+
+            modelBuilder.Entity("VulnTracker.Data.AuditEntry", b =>
+                {
+                    b.HasOne("VulnTracker.Data.Finding", "Finding")
+                        .WithMany()
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Finding");
+                });
+
             modelBuilder.Entity("VulnTracker.Data.Finding", b =>
                 {
                     b.HasOne("VulnTracker.Data.AppUser", "Assignee")
@@ -98,6 +172,21 @@ namespace VulnTracker.Data.Migrations
                         .HasForeignKey("AssigneeId");
 
                     b.Navigation("Assignee");
+                });
+
+            modelBuilder.Entity("VulnTracker.Data.FindingLink", b =>
+                {
+                    b.HasOne("VulnTracker.Data.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VulnTracker.Data.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedFindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

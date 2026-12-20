@@ -1,22 +1,43 @@
+@inject IAuthorizationService Authorization
+@{
+    // Marks the current section in the top bar (aria-current is also read out by screen readers).
+    var currentPage = ViewContext.RouteData.Values["page"] as string ?? "";
+    string? CurrentIf(bool isCurrent) => isCurrent ? "page" : null;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - VulnTracker</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
+    <header class="topbar">
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <a asp-page="/Dashboard">Dashboard</a>
-            <a asp-page="/Index">Findings</a>
-            <span>
-                | Signed in as <strong>@User.Identity.Name</strong>
-                (roles: @string.Join(", ", User.FindAll("roles").Select(c => c.Value)))
-            </span>
-            <form method="post" asp-page="/Logout">
-                <button type="submit">Log out</button>
-            </form>
+            <a class="brand" asp-page="/Dashboard">VulnTracker</a>
+            <nav>
+                <a asp-page="/Dashboard" aria-current="@CurrentIf(currentPage == "/Dashboard")">Dashboard</a>
+                <a asp-page="/Index" aria-current="@CurrentIf(currentPage == "/Index" || currentPage.StartsWith("/Findings/"))">Findings</a>
+                @if ((await Authorization.AuthorizeAsync(User, Policies.ReadAuditLog)).Succeeded)
+                {
+                    <a asp-page="/AuditLog" aria-current="@CurrentIf(currentPage == "/AuditLog")">Audit log</a>
+                }
+            </nav>
+            <div class="account">
+                <span>
+                    Signed in as <strong>@User.Identity.Name</strong>
+                    (@string.Join(", ", User.FindAll("roles").Select(c => c.Value)))
+                </span>
+                <form method="post" asp-page="/Logout">
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <span class="brand">VulnTracker</span>
         }
     </header>
     <main>

@@ -9,6 +9,7 @@ public static class Policies
     public const string ViewFindings = nameof(ViewFindings);
     public const string CreateFinding = nameof(CreateFinding);
     public const string AssignFinding = nameof(AssignFinding);
+    public const string LinkFindings = nameof(LinkFindings);
     public const string SetSlaTargets = nameof(SetSlaTargets);
     public const string ManageUserRoles = nameof(ManageUserRoles);
     public const string ReadAuditLog = nameof(ReadAuditLog);
@@ -25,6 +26,8 @@ public static class Policies
             .AddPolicy(ViewFindings, p => p.RequireRole(Roles.All))
             .AddPolicy(CreateFinding, p => p.RequireRole(Roles.Analyst, Roles.Pm))      // FIND-01
             .AddPolicy(AssignFinding, p => p.RequireRole(Roles.Analyst, Roles.Pm))      // FIND-04
+            // Linking duplicates is part of triage, which the spec gives to Analyst and PM.
+            .AddPolicy(LinkFindings, p => p.RequireRole(Roles.Analyst, Roles.Pm))       // FIND-07
             .AddPolicy(SetSlaTargets, p => p.RequireRole(Roles.Pm))
             .AddPolicy(ManageUserRoles, p => p.RequireRole(Roles.Pm))                   // AUTH-04
             .AddPolicy(ReadAuditLog, p => p.RequireRole(Roles.Pm, Roles.Auditor))       // AUDIT-02

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -52,12 +53,33 @@ public class AssignModel(AppDbContext db) : PageModel
             return Page();
         }
 
+        // FIND-06: record reassignment and due date changes. Nothing changed means no entry.
+        var changes = new List<string>();
+        if (finding.AssigneeId != assigneeId)
+        {
+            changes.Add($"Assigned to: {await UsernameOf(finding.AssigneeId)} -> {await UsernameOf(assigneeId)}");
+        }
+        if (finding.DueDate != Input.DueDate)
+        {
+            changes.Add($"Due date: {IsoDate(finding.DueDate)} -> {IsoDate(Input.DueDate)}");
+        }
+        if (changes.Count > 0)
+        {
+            db.AuditEntries.Add(AuditEntry.For(finding, User, AuditAction.Assigned, string.Join("; ", changes)));
+        }
+
         finding.AssigneeId = assigneeId;
         finding.DueDate = Input.DueDate;
         await db.SaveChangesAsync();
 
         return RedirectToPage("Details", new { id });
     }
+
+    // Same format on every server, whatever its language settings.
+    private static string IsoDate(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "-";
+
+    private async Task<string> UsernameOf(string? userId) =>
+        userId is null ? "-" : (await db.Users.FindAsync(userId))?.Username ?? userId;
 
     private async Task LoadPage(Finding finding)
     {

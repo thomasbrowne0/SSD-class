@@ -43,6 +43,24 @@ public class DashboardPageTests(TestAppFactory factory)
         Assert.Equal(1, CountFor(html, "by-status", "InProgress"));
     }
 
+    // FR-RPT-04: SLA compliance.
+    [Fact]
+    public async Task Dashboard_shows_open_findings_past_their_due_date()
+    {
+        var developerId = TestAppFactory.UniqueId("dev");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        await factory.AddFinding(assigneeId: developerId, dueDate: today.AddDays(-1)); // overdue
+        await factory.AddFinding(assigneeId: developerId, dueDate: today.AddDays(7)); // on time
+        await factory.AddFinding(assigneeId: developerId); // no due date
+        // Closed, so not overdue even though the date has passed.
+        await factory.AddFinding(assigneeId: developerId, status: FindingStatus.Remediated, dueDate: today.AddDays(-1));
+
+        var html = await factory.CreateClientAs(developerId, "developer").GetStringAsync("/Dashboard");
+
+        Assert.Contains("<strong id=\"with-due-date\">2</strong>", html);
+        Assert.Contains("<strong id=\"overdue\">1</strong>", html);
+    }
+
     [Theory]
     [InlineData("analyst")]
     [InlineData("developer")]

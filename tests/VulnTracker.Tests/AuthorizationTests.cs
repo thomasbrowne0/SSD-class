@@ -24,6 +24,7 @@ public class AuthorizationTests
         [Policies.ViewFindings] = [Roles.Analyst, Roles.Developer, Roles.Pm, Roles.Auditor],
         [Policies.CreateFinding] = [Roles.Analyst, Roles.Pm],
         [Policies.AssignFinding] = [Roles.Analyst, Roles.Pm],
+        [Policies.LinkFindings] = [Roles.Analyst, Roles.Pm],
         [Policies.SetSlaTargets] = [Roles.Pm],
         [Policies.ManageUserRoles] = [Roles.Pm],
         [Policies.ReadAuditLog] = [Roles.Pm, Roles.Auditor],

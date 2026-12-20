@@ -119,6 +119,9 @@ app.Use(async (context, next) =>
     await next();
 });
 
+// Serves wwwroot (only the stylesheet). Before authentication, so the public report page gets it too.
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

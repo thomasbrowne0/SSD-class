@@ -5,19 +5,30 @@
     var finding = Model.Finding;
 }
 <h1>@finding.Title</h1>
-<p>
-    @if (Model.CanEdit)
-    {
-        <a asp-page="Edit" asp-route-id="@finding.Id">Edit details / status</a>
-    }
-    @if (Model.CanAssign)
-    {
-        <a asp-page="Assign" asp-route-id="@finding.Id">Assign</a>
-    }
-</p>
-<dl>
-    <dt>Status</dt><dd>@finding.Status</dd>
-    <dt>Severity</dt><dd>@finding.Severity</dd>
+<div class="tags">
+    <span class="badge badge-@finding.Severity">@finding.Severity</span>
+    <span class="badge status status-@finding.Status">@finding.Status</span>
+</div>
+
+@if (Model.CanEdit || Model.CanAssign || Model.CanLink)
+{
+    <div class="actions">
+        @if (Model.CanEdit)
+        {
+            <a class="button" asp-page="Edit" asp-route-id="@finding.Id">Edit details / status</a>
+        }
+        @if (Model.CanAssign)
+        {
+            <a class="button secondary" asp-page="Assign" asp-route-id="@finding.Id">Assign</a>
+        }
+        @if (Model.CanLink)
+        {
+            <a class="button secondary" asp-page="Link" asp-route-id="@finding.Id">Link to another finding</a>
+        }
+    </div>
+}
+
+<dl class="facts">
     <dt>Affected asset/component</dt><dd>@finding.AffectedAsset</dd>
     <dt>Discovery date</dt><dd>@finding.DiscoveryDate</dd>
     <dt>Source</dt><dd>@finding.Source</dd>
@@ -29,3 +40,21 @@
     }
     <dt>Description</dt><dd><pre>@finding.Description</pre></dd>
 </dl>
+
+<h2>Related findings</h2>
+@if (Model.Related.Count == 0)
+{
+    <p class="empty">No related findings.</p>
+}
+else
+{
+    <ul class="related" id="related">
+        @foreach (var related in Model.Related)
+        {
+            <li>
+                <a asp-page="Details" asp-route-id="@related.Finding.Id">#@related.Finding.Id @related.Finding.Title</a>
+                <span class="muted">(@related.Type, @related.Finding.Status)</span>
+            </li>
+        }
+    </ul>
+}

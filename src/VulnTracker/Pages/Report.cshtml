@@ -8,12 +8,14 @@
 @if (Model.Submitted)
 {
     @* AUTH-03: acknowledgement. Doesn't show the finding id or any other finding data. *@
-    <p><strong>Thank you. We have received your report.</strong></p>
-    <p>Our security team will review it and contact you at the email address you gave us.</p>
+    <div class="notice">
+        <p><strong>Thank you. We have received your report.</strong></p>
+        <p>Our security team will review it and contact you at the email address you gave us.</p>
+    </div>
 }
 else
 {
-    <p>Found a security problem in one of our products? Tell us here. You don't need an account.</p>
+    <p class="lead">Found a security problem in one of our products? Tell us here. You don't need an account.</p>
     <form method="post">
         <div asp-validation-summary="ModelOnly"></div>
         <p>

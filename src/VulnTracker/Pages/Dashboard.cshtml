@@ -4,32 +4,63 @@
     ViewData["Title"] = "Dashboard";
 }
 <h1>Dashboard</h1>
-<p>Open findings: <strong id="total-open">@Model.TotalOpen</strong></p>
 
-<h2>Open findings by severity</h2>
-<table id="by-severity">
-    <thead><tr><th>Severity</th><th>Count</th></tr></thead>
-    <tbody>
-        @foreach (var (severity, count) in Model.BySeverity)
-        {
-            <tr>
-                <td><a asp-page="/Index" asp-route-severity="@severity">@severity</a></td>
-                <td>@count</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="stats">
+    <div class="stat">
+        <strong id="total-open">@Model.TotalOpen</strong>
+        <span>Open findings</span>
+    </div>
+    @* FR-RPT-04: SLA compliance. *@
+    <div class="stat">
+        <strong id="with-due-date">@Model.WithDueDate</strong>
+        <span>Open with a due date</span>
+    </div>
+    <div class="stat @(Model.Overdue > 0 ? "alert" : null)">
+        <strong id="overdue">@Model.Overdue</strong>
+        <span>Overdue (due date has passed)</span>
+    </div>
+</div>
 
-<h2>Open findings by status</h2>
-<table id="by-status">
-    <thead><tr><th>Status</th><th>Count</th></tr></thead>
-    <tbody>
-        @foreach (var (status, count) in Model.ByStatus)
-        {
-            <tr>
-                <td><a asp-page="/Index" asp-route-status="@status">@status</a></td>
-                <td>@count</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="split">
+    <section>
+        <h2>Open findings by severity</h2>
+        <table id="by-severity">
+            <thead><tr><th>Severity</th><th>Count</th></tr></thead>
+            <tbody>
+                @foreach (var (severity, count) in Model.BySeverity)
+                {
+                    <tr>
+                        <td><a asp-page="/Index" asp-route-severity="@severity">@severity</a></td>
+                        <td>@count</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Open findings by status</h2>
+        <table id="by-status">
+            <thead><tr><th>Status</th><th>Count</th></tr></thead>
+            <tbody>
+                @foreach (var (status, count) in Model.ByStatus)
+                {
+                    <tr>
+                        <td><a asp-page="/Index" asp-route-status="@status">@status</a></td>
+                        <td>@count</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@* FR-RPT-02 *@
+<h2>Export report</h2>
+<p class="lead">Downloads the findings you can see as a JSON file. Leave a field empty to include everything.</p>
+<form method="get" asp-page="/Export" class="filters">
+    <label>Discovered from <input type="date" name="from" /></label>
+    <label>To <input type="date" name="to" /></label>
+    <label>Asset <input name="asset" maxlength="200" /></label>
+    <button type="submit">Download JSON</button>
+</form>

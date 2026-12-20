@@ -32,7 +32,7 @@ public class ReportModel(AppDbContext db) : PageModel
             return Page();
         }
 
-        db.Findings.Add(new Finding
+        var finding = new Finding
         {
             Title = Input.Title,
             Description = Input.Description,
@@ -43,7 +43,11 @@ public class ReportModel(AppDbContext db) : PageModel
             Status = FindingStatus.New,
             Source = FindingSource.External,
             ReporterEmail = Input.ContactEmail,
-        });
+        };
+        db.Findings.Add(finding);
+        // FIND-06: the reporter's email is personal data, so it is not copied into the audit trail.
+        db.AuditEntries.Add(AuditEntry.For(
+            finding, AuditEntry.ExternalReporter, AuditAction.Reported, "Submitted through the public report form"));
         await db.SaveChangesAsync();
 
         // Redirect so refreshing the page doesn't submit the report twice.

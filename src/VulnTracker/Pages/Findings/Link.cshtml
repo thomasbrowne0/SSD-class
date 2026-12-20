@@ -1,0 +1,21 @@
+@page "{id:int}"
+@model VulnTracker.Pages.Findings.LinkModel
+@{
+    ViewData["Title"] = "Link finding";
+}
+<h1>Link: @Model.Title</h1>
+<form method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <p>
+        <label asp-for="Input.RelatedFindingId"></label><br />
+        <select asp-for="Input.RelatedFindingId" asp-items="Model.FindingOptions"></select>
+        <span asp-validation-for="Input.RelatedFindingId"></span>
+    </p>
+    <p>
+        <label asp-for="Input.Type"></label><br />
+        <select asp-for="Input.Type" asp-items="Html.GetEnumSelectList<LinkType>()"></select>
+        <span asp-validation-for="Input.Type"></span>
+    </p>
+    <button type="submit">Link</button>
+    <a asp-page="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

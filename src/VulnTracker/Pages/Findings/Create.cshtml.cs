@@ -34,6 +34,7 @@ public class CreateModel(AppDbContext db) : PageModel
             Source = FindingSource.Internal,
         };
         db.Findings.Add(finding);
+        db.AuditEntries.Add(AuditEntry.For(finding, User, AuditAction.Created, "Created manually"));
         await db.SaveChangesAsync();
 
         return RedirectToPage("Details", new { id = finding.Id });

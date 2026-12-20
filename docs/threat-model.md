@@ -28,7 +28,7 @@ flowchart LR
     end
 
     subgraph datazone[Trust boundary: Database server]
-        db[(D1 PostgreSQL<br/>findings, users)]
+        db[(D1 PostgreSQL<br/>findings, users, audit trail)]
     end
 
     subgraph config[Trust boundary: Secrets / configuration]
@@ -80,6 +80,7 @@ flowchart LR
 | T21 | F2 page requests | **E**levation of privilege | A user who was disabled or lost a role in Keycloak keeps using an old app session. |
 | T22 | P1 web app | **I**nformation disclosure | A forged Host header makes the login fail, and the error shows a stack trace. |
 | T23 | F6 SQL | **E**levation of privilege | An attacker who takes over the app uses its database account to control the whole database server. |
+| T24 | F2 page requests | **I**nformation disclosure | An exported report leaves the app, so the encryption and access control no longer protect it. |
 
 ### Attack tree
 
@@ -123,7 +124,7 @@ flowchart TD
 | T9 | CSP `frame-ancestors 'none'`. | Implemented, checked by ZAP |
 | T10 | Razor HTML-encodes output. CSP `default-src 'self'` blocks injected scripts. | Implemented, checked by ZAP |
 | T11 | Authorization code flow with PKCE, client secret, exact redirect URIs in Keycloak. | Implemented |
-| T12 | Audit log (AUDIT-01). | Not implemented (SHOULD, outside solo scope). Known gap. |
+| T12 | Audit trail of every change: who, what, which finding, when (FIND-06, AUDIT-01). Only PM and Auditor can read it (AUDIT-02). | Implemented, tested. Someone with database access can still change it: tamper protection (AUDIT-03) is a STRETCH and not built. |
 | T13 | No developer exception page outside Development. | ASP.NET default |
 | T14 | AES-256-GCM encryption of title, description, reporter email. | Implemented, tested. See [cryptography.md](cryptography.md) |
 | T15 | GCM authentication tag. The column name is bound to the ciphertext. | Implemented, tested. Moving whole rows is not detected. |
@@ -135,6 +136,7 @@ flowchart TD
 | T21 | App session lasts 30 minutes and is not renewed, so the user goes back through Keycloak, which refuses disabled users and reads current roles. | Implemented, tested. Up to 30 minutes delay. |
 | T22 | `AllowedHosts` only accepts the app's own host name; anything else gets a 400. | Implemented, tested |
 | T23 | The app connects with its own account (`db/init/01-app-user.sql`): not a superuser, can't create databases or roles, owns only the app's database. | Implemented, checked by hand: `COPY ... TO PROGRAM` and `CREATE DATABASE` are refused |
+| T24 | The export only contains findings the user is allowed to see, and leaves out descriptions and reporter emails. | Implemented, tested |
 
 ### External penetration test (W49)
 
@@ -154,7 +156,7 @@ against the code ourselves. Nothing critical or high was found. The three medium
 
 Of the low findings, brute-force protection was turned on in the Keycloak realm afterwards: 5 wrong passwords lock
 the account temporarily. Low and info findings that are not fixed: no password policy in the Keycloak realm file,
-dev secrets in the repository, no HTTPS enforcement inside the app (left to the deployment), no audit log (T12),
+dev secrets in the repository, no HTTPS enforcement inside the app (left to the deployment), no audit log (T12, added later),
 and that the details page answers 404 or 403 depending on whether a finding id exists.
 
 ### Cross-check against the pentest phases

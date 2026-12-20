@@ -1,0 +1,34 @@
+@page
+@model VulnTracker.Pages.AuditLogModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<h1>Audit log</h1>
+<p class="lead">Every change to a finding: who made it, what changed, and when. Newest first. Times are UTC.</p>
+
+@if (Model.Entries.Count == 0)
+{
+    <p class="empty">No changes recorded yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table id="audit-log">
+            <thead>
+                <tr><th>Time (UTC)</th><th>User</th><th>Finding</th><th>Action</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td>@entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@entry.User</td>
+                        <td><a asp-page="/Findings/Details" asp-route-id="@entry.FindingId">#@entry.FindingId</a></td>
+                        <td>@entry.Action</td>
+                        <td>@entry.Details</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

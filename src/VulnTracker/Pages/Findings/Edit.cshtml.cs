@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -67,6 +68,13 @@ public class EditModel(AppDbContext db, IAuthorizationService authorization) : P
             return Page();
         }
 
+        // FIND-06: record what changed before overwriting it. Nothing changed means no entry.
+        var changes = Changes(finding, Input);
+        if (changes.Count > 0)
+        {
+            db.AuditEntries.Add(AuditEntry.For(finding, User, AuditAction.Edited, string.Join("; ", changes)));
+        }
+
         finding.Title = Input.Title;
         finding.Description = Input.Description;
         finding.AffectedAsset = Input.AffectedAsset;
@@ -76,6 +84,38 @@ public class EditModel(AppDbContext db, IAuthorizationService authorization) : P
         await db.SaveChangesAsync();
 
         return RedirectToPage("Details", new { id });
+    }
+
+    // Title and description are encrypted (FIND-11), so only the fact that they changed is logged, not the text.
+    private static List<string> Changes(Finding finding, EditInput input)
+    {
+        var changes = new List<string>();
+        if (finding.Status != input.Status)
+        {
+            changes.Add($"Status: {finding.Status} -> {input.Status}");
+        }
+        if (finding.Severity != input.Severity)
+        {
+            changes.Add($"Severity: {finding.Severity} -> {input.Severity}");
+        }
+        if (finding.AffectedAsset != input.AffectedAsset)
+        {
+            changes.Add($"Affected asset: {finding.AffectedAsset} -> {input.AffectedAsset}");
+        }
+        if (finding.DiscoveryDate != input.DiscoveryDate)
+        {
+            changes.Add(string.Create(CultureInfo.InvariantCulture,
+                $"Discovery date: {finding.DiscoveryDate:yyyy-MM-dd} -> {input.DiscoveryDate:yyyy-MM-dd}"));
+        }
+        if (finding.Title != input.Title)
+        {
+            changes.Add("Title changed");
+        }
+        if (finding.Description != input.Description)
+        {
+            changes.Add("Description changed");
+        }
+        return changes;
     }
 
     private async Task<bool> IsAllowed(Finding finding, OperationAuthorizationRequirement operation) =>

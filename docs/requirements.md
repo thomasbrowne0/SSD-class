@@ -7,7 +7,8 @@ Source: the exam project spec (`spec.md` on Moodle). Requirement IDs are the spe
 
 ## 1. Functional requirements
 
-Scope for the solo project: all **MUST** requirements, plus encryption (FIND-11), which the W44 lecture asks for.
+Scope for our group of three: all **MUST** requirements and most **SHOULD** requirements, since the spec expects
+more SHOULDs from bigger groups. Encryption (FIND-11) is also asked for in the W44 lecture.
 
 | ID | Requirement | Priority | Status | Where |
 |---|---|---|---|---|
@@ -20,7 +21,14 @@ Scope for the solo project: all **MUST** requirements, plus encryption (FIND-11)
 | FIND-05 | Filter/search by status, severity, assigned owner, affected asset | MUST | Built | `Pages/Index` |
 | FR-RPT-01 | Dashboard of open findings by severity and by status | MUST | Built | `Pages/Dashboard` |
 | FIND-11 | Encrypt finding details | SHOULD | Built (W44) | `Security/FieldEncryptor.cs` |
-| AUTH-04, FIND-03, FIND-06, FIND-07, AUDIT-01, AUDIT-02, FR-RPT-02, FR-RPT-04 | | SHOULD | Not built (solo scope) | |
+| FIND-06 | Record every state change (status, reassignment, edits) in an audit trail | SHOULD | Built | `Data/AuditEntry.cs`, written by `Pages/Findings/Create`, `Edit`, `Assign`, `Link` and `Pages/Report` |
+| FIND-07 | Link related findings (duplicates, shared root cause) | SHOULD | Built | `Pages/Findings/Link`, `Data/FindingLink.cs` |
+| AUDIT-01 | Log who did what, to which finding, and when | SHOULD | Built | `Data/AuditEntry.cs` |
+| AUDIT-02 | PMs and Auditors can read the audit trail | SHOULD | Built | `Pages/AuditLog` |
+| FR-RPT-02 | Export a report (JSON) for a time period or asset | SHOULD | Built | `Pages/Export` |
+| FR-RPT-04 | Dashboard shows SLA compliance (overdue findings) | SHOULD | Built | `Pages/Dashboard` |
+| AUTH-04 | PMs can change other users' roles | SHOULD | Not built, on purpose | Roles live in Keycloak, the source of truth for users. Role changes can be done in Keycloak's admin console instead of copying role management into the app. |
+| FIND-03 | File attachments | SHOULD | Not built, on purpose | Uploads are a big attack surface (file type checks, size limits, malware, storage, encryption). We chose not to add it. |
 | AUTH-05, FIND-08/09/10, AUDIT-03, FR-RPT-03/05 | | STRETCH | Not built | |
 
 Finding data (spec §3): title, description, affected asset/component, severity (Critical/High/Medium/Low),
@@ -38,9 +46,11 @@ Roles are Keycloak realm roles. External reporters are not logged in.
 | Edit details and status | ✓ | **Only assigned to them** | ✓ | ✗ | ✗ |
 | Set status *Accepted Risk* | ✓ | ✗ | ✓ | ✗ | ✗ |
 | Assign + set due date | ✓ | ✗ | ✓ | ✗ | ✗ |
+| Link related findings | ✓ | ✗ | ✓ | ✗ | ✗ |
+| Export report (JSON) | All | **Only assigned to them** | All | All | ✗ |
 | Set SLA targets, manage roles | ✗ | ✗ | ✓ (policy defined, no page yet) | ✗ | ✗ |
 | Approve public disclosure | ✗ | ✗ | ✓ (policy defined, no page yet) | ✗ | ✗ |
-| Read audit log | ✗ | ✗ | ✓ (policy defined, no page yet) | ✓ (policy defined, no page yet) | ✗ |
+| Read audit log | ✗ | ✗ | ✓ | ✓ | ✗ |
 
 A logged-in Keycloak user without one of the four roles is denied everything.
 
@@ -49,6 +59,7 @@ A logged-in Keycloak user without one of the four roles is denied everything.
 - **Disclosure approval: PM.** The spec only says Analyst and Developer can't approve.
 - **Developers only see and edit findings assigned to them.** This is relationship-based access control (ReBAC). It follows least privilege, since the tracker is a list of unpatched vulnerabilities.
 - **Only Analyst and PM can set *Accepted Risk*.** This is attribute-based access control (ABAC). Accepting a risk is a business decision, not a developer's.
+- **Only Analyst and PM can link findings.** Linking duplicates is part of triage, which the spec gives to these two roles.
 
 ## 3. Security requirements
 
@@ -64,7 +75,7 @@ Based on the OWASP Top 10 Proactive Controls (2024), C1-C10.
 | C6 Keep your Components Secure | SCA on NuGet packages, SBOM of the image, Grype scan before push. | Done: `ci.yml` |
 | C7 Secure Digital Identities | No passwords in the app. Login is delegated to Keycloak with OIDC authorization code flow, PKCE, client secret and exact redirect URIs. Logout ends the Keycloak session. | Done |
 | C8 Leverage Browser Security Features | CSP with `frame-ancestors 'none'` and `form-action`, `X-Content-Type-Options`, `Permissions-Policy`, COOP/COEP/CORP. Antiforgery tokens on all forms. | Done, checked by ZAP |
-| C9 Implement Security Logging and Monitoring | Who did what, to which finding, and when. | Not built: the audit log (AUDIT-01) is a SHOULD and outside solo scope. Known gap. |
+| C9 Implement Security Logging and Monitoring | Who did what, to which finding, and when. | Done: audit trail of every change (FIND-06, AUDIT-01), readable by PM and Auditor (AUDIT-02). It holds no encrypted text and no reporter emails. Tamper protection (AUDIT-03) is a STRETCH and not built. |
 | C10 Stop Server Side Request Forgery | The app makes no outbound requests based on user input. It only calls the configured Keycloak. | Yes, by design |
 
 ## 4. Abuse cases
@@ -85,3 +96,5 @@ Based on the OWASP Top 10 Proactive Controls (2024), C1-C10.
 | A10 | As an **attacker**, I want to steal the OIDC authorization code with a malicious redirect URI, so that I can log in as the victim. | Keycloak allows only exact redirect URIs. PKCE is required. | Verified manually: Keycloak rejected a wrong host |
 | A11 | As an **attacker**, I want to flood the public form, so that real reports drown or the database fills. | Rate limit: 5 submissions per IP address per 10 minutes. | `Report_form_is_rate_limited` |
 | A12 | As an **attacker**, I want to slip a malicious package into a dependency, so that my code runs in the app. | SCA in CI, SBOM + Grype scan of the image before push. | CI gates |
+| A13 | As an **analyst**, I want to close a finding and later deny that I did it, so that I avoid the blame. | Every change is saved in the audit trail with the user and the time. | `Edit_is_recorded_but_not_the_encrypted_text`, `Reassignment_is_recorded` |
+| A14 | As a **developer**, I want to open linked findings or export a report, so that I see findings not assigned to me. | Linked findings and the export use the same ReBAC rule as the findings list. | `Developer_does_not_see_linked_findings_that_are_not_assigned_to_them`, `Developer_exports_only_their_assigned_findings` |

@@ -75,7 +75,8 @@ public class TestAppFactory : WebApplicationFactory<Program>
         string? assigneeId = null,
         Severity severity = Severity.High,
         string? asset = null,
-        FindingStatus status = FindingStatus.New)
+        FindingStatus status = FindingStatus.New,
+        DateOnly? dueDate = null)
     {
         await using var db = OpenDb();
         if (assigneeId is not null && await db.Users.FindAsync(assigneeId) is null)
@@ -92,6 +93,7 @@ public class TestAppFactory : WebApplicationFactory<Program>
             Source = FindingSource.Internal,
             Status = status,
             AssigneeId = assigneeId,
+            DueDate = dueDate,
         };
         db.Findings.Add(finding);
         await db.SaveChangesAsync();
@@ -102,6 +104,29 @@ public class TestAppFactory : WebApplicationFactory<Program>
     {
         await using var db = OpenDb();
         return await db.Findings.FindAsync(id);
+    }
+
+    // FIND-06: the audit trail of one finding, oldest first.
+    public async Task<List<AuditEntry>> AuditEntries(int findingId)
+    {
+        await using var db = OpenDb();
+        return await db.AuditEntries.Where(a => a.FindingId == findingId).OrderBy(a => a.Id).ToListAsync();
+    }
+
+    // FIND-07: links where the finding is on either side.
+    public async Task<List<FindingLink>> Links(int findingId)
+    {
+        await using var db = OpenDb();
+        return await db.FindingLinks
+            .Where(l => l.FindingId == findingId || l.RelatedFindingId == findingId)
+            .ToListAsync();
+    }
+
+    public async Task AddLink(int findingId, int relatedFindingId, LinkType type = LinkType.Duplicate)
+    {
+        await using var db = OpenDb();
+        db.FindingLinks.Add(new FindingLink { FindingId = findingId, RelatedFindingId = relatedFindingId, Type = type });
+        await db.SaveChangesAsync();
     }
 
     // Title is encrypted, so it can't be searched in SQL. Loading everything is fine for test data.

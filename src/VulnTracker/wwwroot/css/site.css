@@ -1,0 +1,600 @@
+/* VulnTracker styles. One file, no inline styles: the CSP only allows styles served from this site.
+   Design rule: severity is the only strong colour. Everything else is ink and one blue. */
+
+:root {
+    --ink: #1d2733;
+    --ink-soft: #4a5868;
+    --paper: #f3f5f7;
+    --surface: #ffffff;
+    --surface-alt: #f7f9fb;
+    --rule: #d5dbe1;
+    --field: #b7c1cb;
+    --blue: #2457a6;
+    --blue-dark: #1b4282;
+    --focus: #f2b705;
+
+    --critical: #9b1c1c;
+    --high: #c2410c;
+    --medium-bg: #fbe7b5;
+    --medium: #6b4304;
+    --low-bg: #e2e8ee;
+    --low: #42596c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+a {
+    color: var(--blue);
+}
+
+a:hover {
+    color: var(--blue-dark);
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin: 0 0 1.25rem;
+}
+
+h2 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    margin: 2rem 0 0.75rem;
+}
+
+/* Top bar */
+
+.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--ink);
+    color: #c9d3de;
+}
+
+.brand {
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand:hover {
+    color: #fff;
+}
+
+.topbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.topbar nav a {
+    color: #c9d3de;
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+}
+
+.topbar nav a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.topbar nav a[aria-current="page"] {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+    font-size: 0.875rem;
+}
+
+.account strong {
+    color: #fff;
+}
+
+.account form {
+    margin: 0;
+}
+
+.account button {
+    background: none;
+    border: 1px solid #5b6878;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    padding: 0.3rem 0.8rem;
+}
+
+.account button:hover {
+    border-color: #fff;
+}
+
+/* Page */
+
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-head h1 {
+    margin: 0;
+}
+
+.lead {
+    color: var(--ink-soft);
+    margin: -0.5rem 0 1.5rem;
+    max-width: 40rem;
+}
+
+.empty {
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px dashed var(--rule);
+    padding: 1.5rem;
+}
+
+.notice {
+    background: #e7f2ea;
+    border: 1px solid #b9d8c1;
+    padding: 1rem 1.25rem;
+    max-width: 40rem;
+}
+
+.notice p {
+    margin: 0.25rem 0;
+}
+
+/* Buttons */
+
+.button,
+main button[type="submit"] {
+    display: inline-block;
+    background: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+}
+
+.button:hover,
+main button[type="submit"]:hover {
+    background: var(--blue-dark);
+    border-color: var(--blue-dark);
+    color: #fff;
+}
+
+.button.secondary {
+    background: var(--surface);
+    border-color: var(--field);
+    color: var(--blue);
+}
+
+.button.secondary:hover {
+    background: #e8eef6;
+    color: var(--blue-dark);
+}
+
+/* Form fields */
+
+input:not([type="hidden"]),
+select,
+textarea {
+    background: #fff;
+    border: 1px solid var(--field);
+    border-radius: 4px;
+    color: var(--ink);
+    font: inherit;
+    padding: 0.45rem 0.6rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--blue);
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* Stacked forms: create, edit, assign, link, report. Each field is a <p> with label, input and error. */
+
+main form p {
+    margin: 0 0 1rem;
+    max-width: 36rem;
+}
+
+main form p label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+main form p br {
+    display: none;
+}
+
+main form p input:not([type="hidden"]),
+main form p select,
+main form p textarea {
+    width: 100%;
+}
+
+main form > button + a {
+    margin-left: 1rem;
+}
+
+.field-validation-error {
+    display: block;
+    color: var(--critical);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.input-validation-error {
+    border-color: var(--critical);
+}
+
+.validation-summary-errors {
+    color: var(--critical);
+    max-width: 36rem;
+}
+
+/* Inline forms: findings filter and report export */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+}
+
+.filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.filters label input,
+.filters label select {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.filters a {
+    align-self: flex-end;
+    padding: 0.5rem 0;
+}
+
+/* Tables */
+
+/* On narrow screens wide tables scroll sideways instead of squeezing every column. */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.table-wrap table {
+    min-width: 48rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    font-size: 0.9375rem;
+}
+
+th,
+td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eaeef2;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: var(--surface-alt);
+}
+
+/* Severity: a coloured edge on each finding row, so the list can be scanned top to bottom. */
+
+.findings td:first-child {
+    border-left: 4px solid transparent;
+}
+
+.findings tr.sev-Critical td:first-child {
+    border-left-color: var(--critical);
+}
+
+.findings tr.sev-High td:first-child {
+    border-left-color: var(--high);
+}
+
+.findings tr.sev-Medium td:first-child {
+    border-left-color: #d9a21b;
+}
+
+.findings tr.sev-Low td:first-child {
+    border-left-color: #9fb0bf;
+}
+
+.badge {
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    padding: 0.05rem 0.5rem;
+    white-space: nowrap;
+}
+
+.badge-Critical {
+    background: var(--critical);
+    color: #fff;
+}
+
+.badge-High {
+    background: var(--high);
+    color: #fff;
+}
+
+.badge-Medium {
+    background: var(--medium-bg);
+    color: var(--medium);
+}
+
+.badge-Low {
+    background: var(--low-bg);
+    color: var(--low);
+}
+
+/* Status is outlined, so it never competes with severity. */
+
+.badge.status {
+    background: transparent;
+    border-color: currentColor;
+    font-weight: 500;
+}
+
+.status-New {
+    color: var(--blue);
+}
+
+.status-Triaged {
+    color: #6941a5;
+}
+
+.status-InProgress {
+    color: #8a5a00;
+}
+
+.status-Remediated {
+    color: #2f6b3d;
+}
+
+.status-AcceptedRisk {
+    color: var(--ink-soft);
+}
+
+.muted {
+    color: var(--ink-soft);
+}
+
+/* Dashboard */
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 2rem;
+}
+
+.stat {
+    flex: 1 1 12rem;
+    border-right: 1px solid var(--rule);
+    padding: 1rem 1.25rem;
+}
+
+.stat:last-child {
+    border-right: 0;
+}
+
+.stat strong {
+    display: block;
+    font-size: 2.25rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.stat span {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+.stat.alert strong {
+    color: var(--critical);
+}
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+}
+
+.split h2 {
+    margin-top: 0;
+}
+
+#by-severity th:last-child,
+#by-severity td:last-child,
+#by-status th:last-child,
+#by-status td:last-child {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 6rem;
+}
+
+/* Finding details */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: -0.5rem 0 1.25rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1.5rem;
+}
+
+dl.facts {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin: 0;
+}
+
+dl.facts dt,
+dl.facts dd {
+    border-bottom: 1px solid var(--rule);
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+}
+
+dl.facts dt {
+    background: var(--surface-alt);
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+dl.facts dt:last-of-type,
+dl.facts dd:last-of-type {
+    border-bottom: 0;
+}
+
+dl.facts pre {
+    font-family: inherit;
+    margin: 0;
+    max-width: 75ch;
+    white-space: pre-wrap;
+}
+
+.related {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.related li {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.6rem 0.75rem;
+}
+
+.related li:last-child {
+    border-bottom: 0;
+}
+
+/* Small screens */
+
+@media (max-width: 40rem) {
+    .topbar {
+        padding: 0.75rem 1rem;
+    }
+
+    .account {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    main {
+        padding: 1.5rem 1rem 3rem;
+    }
+
+    .stat {
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .stat:last-child {
+        border-bottom: 0;
+    }
+
+    dl.facts {
+        grid-template-columns: 1fr;
+    }
+
+    dl.facts dt {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+}
